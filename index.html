@@ -284,6 +284,7 @@ html[data-theme="dark"] .due-dot { color: #1a1408; }
 .p-main { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .p-left { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .p-answer, .p-side, .p-splitter { display: none; }
+#sideClose { display: none; }
 .p-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px;
   display: flex; flex-direction: column; }
 .p-inner { width: 100%; max-width: 660px; margin: auto; }
@@ -713,6 +714,167 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
 .p-actions .btn.unknown { color: var(--amber); gap: 4px; flex: 1.35 1 0; }
 .p-actions .btn.unknown .ic-star { width: 15px; height: 15px; flex: 0 0 auto; }
 .p-actions .btn.unknown:active { background: var(--amber-soft); }
+
+/* ============================================================
+   세로 화면 위·아래 2분할 레이아웃 — 폰 · 태블릿 세로
+   위: 문제·답·피드백 (이 영역 안에서만 스크롤) / 아래: 연습장 ↔ 계산기
+   연습장·계산기를 연 상태(#practice.side-open)에서만 켜지고,
+   닫으면 기존 세로 화면(문제·선택지·키패드·액션 바)으로 돌아간다.
+   ============================================================ */
+@media (orientation: portrait) {
+  #practice.side-open .p-main { flex-direction: column; align-items: stretch; }
+
+  /* 위쪽 — 문제 영역 */
+  #practice.side-open .p-left {
+    flex: 0 0 auto; height: var(--p-top, 40%); min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: var(--bg);
+  }
+  #practice.side-open .p-body { flex: 0 0 auto; overflow: visible; padding-bottom: 4px; }
+  /* 아래에 더 있음(키패드·피드백)을 알리는 부드러운 경계 */
+  #practice.side-open .p-left::after {
+    content: ""; display: block; position: sticky; bottom: 0; flex: 0 0 auto;
+    height: 12px; margin-top: -12px; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent), transparent);
+  }
+  #practice.side-open .p-inner { margin: 0 auto; }
+  #practice.side-open .qcard { padding: 14px 14px 15px; }
+  #practice.side-open .qlead { font-size: 12.5px; }
+  #practice.side-open .qmath { font-size: 21px; }
+  #practice.side-open .qask { font-size: 13.5px; }
+
+  /* 위·아래 비율 조절 바 (드래그 / 더블클릭·두 번 탭 = 기본 비율) */
+  #practice.side-open .p-splitter {
+    display: block; position: relative; flex: 0 0 auto;
+    width: 100%; height: 16px; z-index: 4;
+    cursor: row-resize; touch-action: none; -webkit-user-select: none; user-select: none;
+    background: transparent;
+  }
+  #practice.side-open .p-splitter::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px;
+    background: var(--line);
+  }
+  #practice.side-open .p-splitter i {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 46px; height: 5px; border-radius: 3px; background: var(--line-strong);
+    box-shadow: 0 0 0 4px var(--bg); transition: background .15s ease, width .15s ease;
+  }
+  #practice.side-open .p-splitter:hover i, #practice.side-open .p-splitter.drag i { background: var(--accent); width: 64px; }
+  body.resizing-v, body.resizing-v * { cursor: row-resize !important; user-select: none !important; -webkit-user-select: none !important; }
+
+  /* 아래쪽 — 연습장 · 계산기 패널 */
+  #practice.side-open .p-side {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0;
+    flex: 1 1 auto; max-width: none;
+    background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  }
+  #practice.side-open .side-tabs {
+    display: flex; gap: 6px; align-items: stretch; flex: 0 0 auto;
+    padding: 6px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  }
+  #practice.side-open .side-tabs button[data-side] {
+    flex: 1; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 10px; padding: 8px 4px; font-size: 13px; font-weight: 650; cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  #practice.side-open .side-tabs button[data-side]:active { transform: scale(.98); }
+  #practice.side-open .side-tabs button[data-side].on {
+    background: var(--surface); color: var(--ink);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  #practice.side-open .side-tabs .side-close {
+    flex: 0 0 auto; display: grid; place-items: center; width: 42px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 10px; cursor: pointer;
+  }
+  #practice.side-open .side-tabs .side-close svg { width: 15px; height: 15px; }
+  #practice.side-open .side-tabs .side-close:active { transform: scale(.96); }
+  #practice.side-open .side-panes { flex: 1 1 auto; min-height: 0; display: flex; }
+  #practice.side-open .side-pane { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* 아래쪽 패널 — 연습장 */
+  #practice.side-open .side-pane .scratch-body { flex: 1 1 auto; min-height: 0; }
+  #practice.side-open .side-pane .scratch-tools { padding: 8px 10px 7px; gap: 6px; flex-wrap: nowrap; flex: 0 0 auto; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn svg { width: 16px; height: 16px; }
+  #practice.side-open .side-pane .scratch-tools .swatch { width: 16px; height: 16px; }
+  #practice.side-open .side-pane .scratch-canvas-wrap { flex: 1 1 auto; min-height: 0; margin: 0 10px 10px; border-radius: 14px; }
+  #practice.side-open .side-pane #scratchCanvas { height: 100%; }
+  #practice.side-open .side-pane .scratch-hint { font-size: 12px; padding: 0 14px; text-align: center; }
+
+  /* 아래쪽 패널 — 계산기 */
+  #practice.side-open .side-pane .side-calchead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px 3px; flex: 0 0 auto; }
+  #practice.side-open .side-pane .side-label { font-size: 11px; font-weight: 650; color: var(--muted); }
+  #practice.side-open .side-pane .calc-mode button { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+  #practice.side-open .side-pane .calc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #practice.side-open .side-pane .calc-display { margin: 0 10px 6px; padding: 8px 11px; border-radius: 12px; flex: 0 0 auto; }
+  #practice.side-open .side-pane .calc-expr { font-size: 14px; min-height: 18px; line-height: 1.3; }
+  #practice.side-open .side-pane .calc-res { font-size: 24px; min-height: 28px; }
+  #practice.side-open .side-pane .calc-res.err { font-size: 12px; }
+  /* 패널이 짧아도 키가 뭉개지지 않게 — 넘치면 패널 안에서 스크롤 */
+  #practice.side-open .side-pane .calc-keys {
+    flex: 1 1 auto; min-height: 0; padding: 0 9px 9px; gap: 5px;
+    grid-template-rows: repeat(6, minmax(24px, 1fr));
+  }
+  #practice.side-open .side-pane .calc-key { min-height: 24px; font-size: 15px; border-radius: 9px; }
+  #practice.side-open .side-pane .calc-key.fn { font-size: 11.5px; }
+
+  /* 위쪽 영역을 아끼려고 조작부를 한 줄·5열 키패드로 압축 */
+  #practice.side-open .p-answer { display: block; flex: 0 0 auto; }
+  #practice.side-open .p-answer:empty { display: none; }
+  #practice.side-open .keypad { padding: 6px 10px 6px; }
+  #practice.side-open .kp-grid {
+    max-width: none;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "k7 k8 k9 kdel kneg"
+      "k4 k5 k6 kslash kdot"
+      "k1 k2 k3 k0 kok";
+    gap: 5px;
+    height: clamp(92px, 20vh, 126px);
+  }
+  #practice.side-open .kp-grid [data-kp="7"] { grid-area: k7; }
+  #practice.side-open .kp-grid [data-kp="8"] { grid-area: k8; }
+  #practice.side-open .kp-grid [data-kp="9"] { grid-area: k9; }
+  #practice.side-open .kp-grid [data-kp="del"] { grid-area: kdel; }
+  #practice.side-open .kp-grid [data-kp="neg"] { grid-area: kneg; }
+  #practice.side-open .kp-grid [data-kp="4"] { grid-area: k4; }
+  #practice.side-open .kp-grid [data-kp="5"] { grid-area: k5; }
+  #practice.side-open .kp-grid [data-kp="6"] { grid-area: k6; }
+  #practice.side-open .kp-grid [data-kp="slash"] { grid-area: kslash; }
+  #practice.side-open .kp-grid [data-kp="dot"] { grid-area: kdot; }
+  #practice.side-open .kp-grid [data-kp="1"] { grid-area: k1; }
+  #practice.side-open .kp-grid [data-kp="2"] { grid-area: k2; }
+  #practice.side-open .kp-grid [data-kp="3"] { grid-area: k3; }
+  #practice.side-open .kp-grid [data-kp="0"] { grid-area: k0; }
+  #practice.side-open .kp-grid [data-kp="ok"] { grid-area: kok; }
+  #practice.side-open .key { min-height: 0; font-size: 16px; border-radius: 10px; }
+  #practice.side-open .key.fn { font-size: 14px; }
+  #practice.side-open .key.wide { grid-column: auto; font-size: 14px; }
+  #practice.side-open .p-actions { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 6px; flex-wrap: nowrap; }
+  #practice.side-open .p-actions .btn { padding: 8px 5px; font-size: 12px; border-radius: 10px; flex: 1 1 0; }
+  #practice.side-open .p-actions .btn.next { flex: 1 1 0; }
+  #practice.side-open #btnScratch, #practice.side-open #btnCalc { display: none; }
+}
+
+/* 세로 2분할 — 화면이 낮은 폰은 아래 패널을 한 번 더 압축한다 */
+@media (orientation: portrait) and (max-height: 700px) {
+  #practice.side-open .side-tabs { padding: 5px 8px; }
+  #practice.side-open .side-tabs button[data-side] { padding: 6px 4px; font-size: 12.5px; }
+  #practice.side-open .side-tabs .side-close { width: 38px; }
+  #practice.side-open .side-pane .scratch-tools { padding: 6px 9px 5px; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn { width: 31px; height: 31px; }
+  #practice.side-open .side-pane .side-calchead { padding: 2px 9px 0; }
+  #practice.side-open .side-pane .calc-mode button { padding: 3px 8px; font-size: 10.5px; }
+  #practice.side-open .side-pane .calc-display { padding: 5px 9px; margin-bottom: 4px; }
+  #practice.side-open .side-pane .calc-expr { min-height: 14px; font-size: 12.5px; }
+  #practice.side-open .side-pane .calc-res { font-size: 20px; min-height: 22px; }
+  #practice.side-open .side-pane .calc-keys { gap: 4px; }
+  #practice.side-open .side-pane .calc-key { font-size: 14px; }
+}
 
 /* ============================================================
    가로 화면 2분할 레이아웃 — 스마트폰 가로 · 태블릿 · PC 가로
@@ -1242,7 +1404,7 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
       </div>
       <div class="rowcard" style="text-align:center">
         <div style="font-family:var(--serif);font-size:19px;margin-bottom:4px">∑ Math Zen</div>
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.7" id="aboutTopics">중2 · 중3 · 고1 · 고2 · 고3 단원<br>완전 오프라인 · 외부 라이브러리 없음 · v1.4<br>세부 유형별 적응형 출제 · 오답 재도전 · 별표 카운트</div>
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.7" id="aboutTopics">중2 · 중3 · 고1 · 고2 · 고3 단원<br>완전 오프라인 · 외부 라이브러리 없음 · v1.5<br>세부 유형별 적응형 출제 · 오답 재도전 · 별표 카운트<br>세로 화면 위·아래 2분할 연습장·계산기</div>
       </div>
     </div>
     </div>
@@ -1307,6 +1469,9 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
       <div class="side-tabs" id="sideTabs" role="tablist" aria-label="연습장 또는 계산기">
         <button data-side="scratch" class="on" role="tab" aria-selected="true">연습장</button>
         <button data-side="calc" role="tab" aria-selected="false">계산기</button>
+        <button class="side-close" id="sideClose" aria-label="연습장·계산기 닫기" title="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
       <div class="side-panes">
         <div class="side-pane" id="sideScratch"></div>
@@ -12275,6 +12440,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     }
     P.session = session;
     P.open = true;
+    SIDE.open = false;
+    SIDE.pane = 'scratch';
     $('#practice').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     applyLayout();
@@ -12421,6 +12588,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     var nw = $('#numwrap'); if (nw) nw.classList.remove('bad');
     P._answeredAt = 0;
     placeAnswer();
+    var topleft = $('#practice .p-left');
+    if (topleft) topleft.scrollTop = 0;
   }
 
   function keypadHtml() {
@@ -12568,8 +12737,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       '<div class="wnote no">다시 풀어보세요. 정답과 풀이는 맞히거나 <b>모르겠어요</b>를 누를 때 보여 드립니다' +
       ' · 가중치 ×' + wt.toFixed(2) + '</div>';
     $('#feedback').innerHTML = html;
-    var el = $('#feedback');
-    setTimeout(function () { if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+    revealFeedback();
   }
 
   /* 문제를 마무리한다: kind = 'ok'(정답) | 'unknown'(모르겠어요) */
@@ -12709,7 +12877,15 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     $('#feedback').innerHTML = html;
     renderSteps();
     P._shownAt = Date.now();
-    setTimeout(function () { var el = $('#feedback'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+    revealFeedback();
+  }
+
+  /* 정답/오답 안내가 보이게 한다. 세로 2분할에서는 위 영역을 최소한만 내려
+     문제가 화면 밖으로 밀려나지 않게 한다. */
+  function revealFeedback() {
+    var line = $('#feedback .verdict') || $('#feedback');
+    if (isPortraitSplit()) { revealInTop(line); return; }
+    setTimeout(function () { var el = line; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
   }
 
   function polish(s) {
@@ -12748,6 +12924,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     loadNext();
     var body = $('.p-body');
     if (body) body.scrollTop = 0;
+    var left = $('#practice .p-left');
+    if (left) left.scrollTop = 0;
   }
 
   function endSession(timeUp) {
@@ -12774,6 +12952,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       '</div>';
     P.session = null;
     P.open = false;
+    SIDE.open = false;
     $('#practice').classList.add('hidden');
     document.body.style.overflow = '';
     applyLayout();
@@ -12797,6 +12976,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     stopTimer();
     if (P.advanceTimer) { clearTimeout(P.advanceTimer); P.advanceTimer = null; }
     P.open = false;
+    SIDE.open = false;
     $('#practice').classList.add('hidden');
     document.body.style.overflow = '';
     applyLayout();
@@ -12867,12 +13047,21 @@ if (typeof window !== 'undefined') window.MZ = MZ;
      가로 2분할 레이아웃 (연습장 · 계산기를 오른쪽 패널로 옮김)
      ============================================================ */
   var LAND_QUERY = '(orientation: landscape) and (min-width: 640px), (orientation: landscape) and (max-height: 520px)';
-  var landMq = null;
+  var PORT_QUERY = '(orientation: portrait)';
+  var landMq = null, portMq = null;
   try { landMq = window.matchMedia(LAND_QUERY); } catch (e) { landMq = null; }
-  var SIDE = { pane: 'scratch' };
+  try { portMq = window.matchMedia(PORT_QUERY); } catch (e) { portMq = null; }
+  /* pane: 지금 보이는 패널(연습장/계산기), open: 세로 화면에서 패널을 연 상태 */
+  var SIDE = { pane: 'scratch', open: false };
 
   function isLandscape() { return !!(landMq && landMq.matches); }
-  function useSidePane() { return isLandscape() && P.open; }
+  function isPortrait() { return !!(portMq && portMq.matches); }
+  /* 2분할을 쓸 수 있는 화면인가 — 가로(넓은 가로·낮은 가로) 또는 세로 */
+  function canSplit() { return !!P.open && (isLandscape() || isPortrait()); }
+  /* 세로 화면에서 연습장·계산기를 연 상태 = 위·아래 2분할 */
+  function isPortraitSplit() { return canSplit() && isPortrait() && SIDE.open; }
+  /* 가로는 풀이 중이면 항상 오른쪽 패널, 세로는 사용자가 열었을 때만 위·아래 패널 */
+  function useSidePane() { return !!P.open && (isLandscape() || isPortraitSplit()); }
   function moveInto(el, parent) {
     if (!el || !parent || el.parentNode === parent) return false;
     parent.appendChild(el);
@@ -12890,6 +13079,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
 
   function setSide(name) {
     SIDE.pane = name === 'calc' ? 'calc' : 'scratch';
+    var bar = $('#pSplitter');
+    if (bar) bar.setAttribute('aria-label', SIDE.pane === 'calc' ? '문제와 계산기 비율 조절' : '문제와 연습장 비율 조절');
     var tabs = document.querySelectorAll('#sideTabs button');
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute('data-side') === SIDE.pane;
@@ -12903,20 +13094,30 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     else renderCalc();
   }
 
-  /* ---------------- 좌우 비율 조절 (드래그 바) ---------------- */
+  /* ---------------- 비율 조절 (드래그 바) ----------------
+     가로: 좌우 비율(오른쪽 패널 %) · 세로: 위아래 비율(위 문제 영역 %)
+     두 비율은 localStorage에 따로 저장하고, 각자 최소/최대에서 멈춘다. */
   var SPLIT_KEY = 'mathzen.split.v1';
-  var SPLIT = { ratio: 0.44, dragging: false, pointerId: null, moved: false, startX: 0, grabOffset: 0 };
   var SPLIT_DEFAULT = 0.44;
+  var SPLIT = { ratio: SPLIT_DEFAULT };
+  var TOP_KEY = 'mathzen.split.top.v1';
+  var TOP_DEFAULT = 0.40;
+  var TOP = { ratio: TOP_DEFAULT };
+  var DRAG = { on: false, id: null, moved: false, start: 0, base: 0 };
 
-  function loadSplit() {
+  function readRatio(key, lo, hi, fallback) {
     try {
-      var v = parseFloat(localStorage.getItem(SPLIT_KEY));
-      if (v >= 0.2 && v <= 0.75) SPLIT.ratio = v;
+      var v = parseFloat(localStorage.getItem(key));
+      if (v >= lo && v <= hi) return v;
     } catch (e) { /* 저장소를 못 써도 기본값 */ }
+    return fallback;
   }
-  function saveSplit() {
-    try { localStorage.setItem(SPLIT_KEY, SPLIT.ratio.toFixed(4)); } catch (e) {}
-  }
+  function writeRatio(key, v) { try { localStorage.setItem(key, v.toFixed(4)); } catch (e) {} }
+  function loadSplit() { SPLIT.ratio = readRatio(SPLIT_KEY, 0.2, 0.75, SPLIT_DEFAULT); }
+  function saveSplit() { writeRatio(SPLIT_KEY, SPLIT.ratio); }
+  function loadTop() { TOP.ratio = readRatio(TOP_KEY, 0.2, 0.8, TOP_DEFAULT); }
+  function saveTop() { writeRatio(TOP_KEY, TOP.ratio); }
+
   /* 오른쪽 패널이 차지할 수 있는 px 범위 */
   function splitBounds(W) {
     var minR = Math.max(220, W * 0.28);
@@ -12939,6 +13140,11 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     var W = main.clientWidth;
     if (!W) return;
     var b = splitBounds(W);
+    var bar = $('#pSplitter');
+    if (bar) {
+      bar.setAttribute('aria-valuemin', '28');
+      bar.setAttribute('aria-valuemax', '65');
+    }
     var px = Math.min(b[1], Math.max(b[0], SPLIT.ratio * W));
     setSplitPx(px, W);
   }
@@ -12948,6 +13154,48 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     saveSplit();
     if (SIDE.pane === 'scratch') resizeScratch();
   }
+
+  /* 위쪽(문제) 영역이 차지할 수 있는 px 범위 — 아래 연습장이 최소한 쓸 만한 높이로 남는다 */
+  function topBounds(H) {
+    var minT = Math.max(150, H * 0.24);
+    var maxT = Math.min(H * 0.66, H - 250);
+    if (maxT < minT) { var mid = Math.round(H * TOP_DEFAULT); minT = maxT = mid; }
+    return [minT, maxT];
+  }
+  function setTopPx(top, H) {
+    var prac = $('#practice');
+    if (!prac) return;
+    prac.style.setProperty('--p-top', Math.round(top) + 'px');
+    var bar = $('#pSplitter');
+    if (bar && H) bar.setAttribute('aria-valuenow', String(Math.round(top / H * 100)));
+    resizeScratch();
+  }
+  function applyTopSplit() {
+    var main = $('.p-main'), side = $('#pSide');
+    if (!main || !isPortraitSplit()) return;
+    /* 가로에서 넘어온 좌우 폭·flex 값이 남아 있으면 위·아래 배치를 방해한다 */
+    if (side) { side.style.flex = ''; side.style.width = ''; }
+    var H = main.clientHeight;
+    if (!H) return;
+    var b = topBounds(H);
+    var bar = $('#pSplitter');
+    if (bar) {
+      bar.setAttribute('aria-valuemin', String(Math.round(b[0] / H * 100)));
+      bar.setAttribute('aria-valuemax', String(Math.round(b[1] / H * 100)));
+    }
+    setTopPx(Math.min(b[1], Math.max(b[0], TOP.ratio * H)), H);
+  }
+  function resetTopSplit() {
+    TOP.ratio = TOP_DEFAULT;
+    applyTopSplit();
+    saveTop();
+  }
+  function resetRatio() {
+    if (isPortraitSplit()) resetTopSplit();
+    else resetSplit();
+  }
+
+  /* 한 개의 분할 바가 방향에 따라 좌우(가로) 또는 위아래(세로)를 조절한다 */
   function bindSplitter() {
     var bar = $('#pSplitter');
     if (!bar) return;
@@ -12955,56 +13203,89 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     function dragTo(e) {
       var main = $('.p-main'), side = $('#pSide');
       if (!main || !side) return;
-      var r = main.getBoundingClientRect(), W = r.width;
+      var r = main.getBoundingClientRect();
+      /* 집은 순간의 크기 + 손가락 이동량 = 새 크기 (바가 손가락을 따라온다) */
+      if (isPortraitSplit()) {
+        var H = r.height;
+        if (!H) return;
+        var tb = topBounds(H);
+        var top = Math.min(tb[1], Math.max(tb[0], DRAG.base + (e.clientY - DRAG.start)));
+        TOP.ratio = top / H;
+        setTopPx(top, H);
+        return;
+      }
+      var W = r.width;
       if (!W) return;
       var b = splitBounds(W);
-      /* 집은 지점과 패널 왼쪽 끝의 차이를 유지해 바가 손가락을 따라오게 한다 */
-      var right = Math.min(b[1], Math.max(b[0], r.right - (e.clientX - SPLIT.grabOffset)));
+      var right = Math.min(b[1], Math.max(b[0], DRAG.base + (DRAG.start - e.clientX)));
       SPLIT.ratio = right / W;
       setSplitPx(right, W);
     }
     function onDown(e) {
-      if (!isLandscape() || !P.open) return;
+      if (!useSidePane()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.cancelable) e.preventDefault();
-      var side = $('#pSide');
-      if (side) SPLIT.grabOffset = e.clientX - side.getBoundingClientRect().left;
-      SPLIT.dragging = true; SPLIT.pointerId = e.pointerId; SPLIT.moved = false; SPLIT.startX = e.clientX;
+      var port = isPortraitSplit();
+      var left = $('#practice .p-left'), side = $('#pSide');
+      if (port) {
+        DRAG.base = left ? left.getBoundingClientRect().height : 0;
+        DRAG.start = e.clientY;
+      } else {
+        DRAG.base = side ? side.getBoundingClientRect().width : 0;
+        DRAG.start = e.clientX;
+      }
+      DRAG.on = true; DRAG.id = e.pointerId; DRAG.moved = false;
       bar.classList.add('drag');
-      document.body.classList.add('resizing');
+      document.body.classList.add(port ? 'resizing-v' : 'resizing');
       try { bar.setPointerCapture(e.pointerId); } catch (err) {}
     }
     function onMove(e) {
-      if (!SPLIT.dragging) return;
-      if (SPLIT.pointerId !== null && e.pointerId !== undefined && e.pointerId !== SPLIT.pointerId) return;
+      if (!DRAG.on) return;
+      if (DRAG.id !== null && e.pointerId !== undefined && e.pointerId !== DRAG.id) return;
       if (e.cancelable) e.preventDefault();
-      if (!SPLIT.moved && Math.abs(e.clientX - SPLIT.startX) < 2) return;
-      SPLIT.moved = true;
+      var pos = isPortraitSplit() ? e.clientY : e.clientX;
+      if (!DRAG.moved && Math.abs(pos - DRAG.start) < 2) return;
+      DRAG.moved = true;
       dragTo(e);
     }
     function onUp(e) {
-      if (!SPLIT.dragging) return;
-      SPLIT.dragging = false; SPLIT.pointerId = null;
+      if (!DRAG.on) return;
+      DRAG.on = false; DRAG.id = null;
       bar.classList.remove('drag');
       document.body.classList.remove('resizing');
+      document.body.classList.remove('resizing-v');
       try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
-      saveSplit();
+      if (isPortraitSplit()) saveTop(); else saveSplit();
       if (SIDE.pane === 'scratch') resizeScratch();
       var now = Date.now();
-      if (!SPLIT.moved && now - lastTap < 380) { lastTap = 0; resetSplit(); }
-      else lastTap = SPLIT.moved ? 0 : now;
-      SPLIT.moved = false;
+      if (!DRAG.moved && now - lastTap < 380) { lastTap = 0; resetRatio(); }
+      else lastTap = DRAG.moved ? 0 : now;
+      DRAG.moved = false;
     }
     bar.addEventListener('pointerdown', onDown, { passive: false });
     bar.addEventListener('pointermove', onMove, { passive: false });
     bar.addEventListener('pointerup', onUp);
     bar.addEventListener('pointercancel', onUp);
-    bar.addEventListener('dblclick', function (e) { e.preventDefault(); resetSplit(); });
+    bar.addEventListener('dblclick', function (e) { e.preventDefault(); resetRatio(); });
     bar.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
       var main = $('.p-main');
       if (!main) return;
+      if (isPortraitSplit()) {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        var H = main.clientHeight;
+        if (!H) return;
+        var tb = topBounds(H);
+        var curT = Math.min(tb[1], Math.max(tb[0], TOP.ratio * H));
+        var step = e.key === 'ArrowUp' ? 24 : -24;
+        var nextT = Math.min(tb[1], Math.max(tb[0], curT + step));
+        TOP.ratio = nextT / H;
+        setTopPx(nextT, H);
+        saveTop();
+        return;
+      }
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
       var W = main.clientWidth;
       if (!W) return;
       var b = splitBounds(W);
@@ -13036,24 +13317,45 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   }
 
   function applyLayout() {
+    var land = isLandscape();
+    /* 가로에서는 오른쪽 패널이 늘 보이므로, 세로로 돌아와도 열린 상태를 유지한다 */
+    if (land && P.open) SIDE.open = true;
+    var prac = $('#practice');
+    if (prac) prac.classList.toggle('side-open', isPortraitSplit());
     placePanels();
     placeAnswer();
     placeActions();
+    var bar = $('#pSplitter');
+    if (bar) bar.setAttribute('aria-orientation', isPortraitSplit() ? 'horizontal' : 'vertical');
     if (useSidePane()) {
-      /* 가로 풀이 화면에서는 팝업 대신 오른쪽 패널을 쓴다 */
-      /* 회전 직전에 열려 있던 팝업과 같은 패널을 보여 준다 */
+      /* 팝업 대신 패널을 쓴다. 회전 직전에 열려 있던 팝업과 같은 패널을 보여 준다 */
       if (!$('#scratchOverlay').classList.contains('hidden')) SIDE.pane = 'scratch';
       if (!$('#calcOverlay').classList.contains('hidden')) SIDE.pane = 'calc';
       closeScratch();
       closeCalc();
-      applySplit();
+      if (isPortraitSplit()) applyTopSplit();
+      else applySplit();
       setSide(SIDE.pane);
+    } else if (prac) {
+      prac.style.removeProperty('--p-top');
     }
   }
 
   function onViewportChange() {
     applyLayout();
     if (!$('#scratchOverlay').classList.contains('hidden')) resizeScratch();
+  }
+
+  /* 세로 2분할 — 위 영역이 좁을 때 필요한 부분(키패드·피드백)을 최소한만 스크롤해 보여 준다.
+     스크롤은 위 영역 안에서만 일어나므로 문제·아래 패널의 배치는 그대로다. */
+  function revealInTop(el) {
+    if (!isPortraitSplit() || !el) return;
+    var left = $('#practice .p-left');
+    if (!left) return;
+    var lb = left.getBoundingClientRect(), eb = el.getBoundingClientRect();
+    if (!eb.height || !lb.height) return;
+    if (eb.bottom > lb.bottom + 2) left.scrollTop += (eb.bottom - lb.bottom) + 10;
+    else if (eb.top < lb.top - 2) left.scrollTop -= (lb.top - eb.top) + 10;
   }
 
   /* ============================================================
@@ -13100,7 +13402,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     paintScratch();
   }
   function openScratch() {
-    if (useSidePane()) { setSide('scratch'); return; }
+    if (canSplit()) { SIDE.open = true; SIDE.pane = 'scratch'; applyLayout(); return; }
     placePanels();
     $('#scratchOverlay').classList.remove('hidden');
     syncSwatches();
@@ -13305,12 +13607,20 @@ if (typeof window !== 'undefined') window.MZ = MZ;
      ============================================================ */
   var CALC = { expr: '', result: '0', ans: 0, mode: 'DEG', error: false };
   function openCalc() {
-    if (useSidePane()) { setSide('calc'); return; }
+    if (canSplit()) { SIDE.open = true; SIDE.pane = 'calc'; applyLayout(); return; }
     placePanels();
     $('#calcOverlay').classList.remove('hidden');
     renderCalc();
   }
   function closeCalc() { $('#calcOverlay').classList.add('hidden'); }
+  /* 세로 2분할 패널을 닫고 기존 세로 화면(문제·선택지·키패드·액션 바)으로 돌아간다 */
+  function closeSide() {
+    if (!SIDE.open) return;
+    SIDE.open = false;
+    applyLayout();
+    var left = $('#practice .p-left');
+    if (left) left.scrollTop = 0;
+  }
   function renderCalc() {
     $('#calcExpr').textContent = CALC.expr || '';
     var r = $('#calcRes');
@@ -13407,7 +13717,9 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       var cell = e.target.closest ? e.target.closest('.gcell') : null;
       if (cell && !P.answered) {
         setActive(+cell.getAttribute('data-gr'), +cell.getAttribute('data-gc'));
+        return;
       }
+      if (!P.answered) revealInTop($('#keypadArea'));
     });
     // keypad
     $('#keypadArea').addEventListener('click', function (e) {
@@ -13477,10 +13789,12 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     document.querySelectorAll('.calc-mode button').forEach(function (b) {
       b.onclick = function () { CALC.mode = b.getAttribute('data-v'); renderCalc(); };
     });
-    // 오른쪽 패널 탭 (가로 2분할)
-    document.querySelectorAll('#sideTabs button').forEach(function (b) {
+    // 오른쪽/아래 패널 탭 (가로·세로 2분할)
+    document.querySelectorAll('#sideTabs button[data-side]').forEach(function (b) {
       b.onclick = function () { setSide(b.getAttribute('data-side')); };
     });
+    var scb = $('#sideClose');
+    if (scb) scb.onclick = closeSide;
 
     // keyboard
     document.addEventListener('keydown', function (e) {
@@ -13526,6 +13840,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   for (var ti = 0; ti < M.TOPICS.length; ti++) topicState(M.TOPICS[ti].id);
   applyTheme();
   loadSplit();
+  loadTop();
   bindEvents();
   applyLayout();
   bindSplitter();
