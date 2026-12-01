@@ -4578,8 +4578,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
         : M.Q('다음 순환소수를 분수로 나타내세요.', rep('', r), '기약분수로 입력하세요.'),
       answer: vt ? num(r.length) : M.ansNum(qq),
       steps: [
-        'x = ' + rep('', r) + '라 하면 100…0x − x = ' + r + '입니다.',
-        'x = ' + r + '/' + den + ' = ' + M.Rtext(qq) + '입니다.'
+        'x = ' + rep('', r) + '라 하면 10<sup>' + r.length + '</sup>x − x = ' + v + '입니다.',
+        'x = ' + frac(r, den) + ' = ' + M.Rtext(qq) + '입니다.'
       ],
       verify: vt
         ? { k: 'expr', e: 'rep_len(m, n)', v: { m: qq.n, n: qq.d } }
@@ -4764,7 +4764,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   var l4b = V('혼합 순환소수 역추론', function (rng, vt) {
     var pre = String(rng.int(1, 9)), a = rng.int(1, 9), b = rng.int(0, 9);
     while (b === a) b = rng.int(0, 9);          // 마디 ab가 짧아지지 않도록
-    var top = parseInt(pre + a + b, 10) - parseInt(pre, 10), den = 990;
+    var preN = parseInt(pre, 10);
+    var top = parseInt(pre + a + b, 10) - preN, den = 990;
     var q = R(top, den);
     return {
       variant: '혼합 순환소수 역추론', vtag: vt ? '복합 조건' : '',
@@ -4772,7 +4773,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
         ? M.Q('0.' + pre + '<span class="rep">a' + b + '</span> = ' + frac(q.n, q.d) + '일 때 <b>a − b</b>의 값을 구하세요.', '', 'a − b를 입력하세요.')
         : M.Q('0.' + pre + '<span class="rep">a' + b + '</span> = ' + frac(q.n, q.d) + '일 때 <b>a + b</b>의 값을 구하세요.', '', 'a + b를 입력하세요.'),
       answer: num(vt ? a - b : a + b),
-      steps: ['0.' + pre + 'abab… = (100' + pre + ' + 10a + b − ' + pre + ')/990 = ' + frac(q.n, q.d) + '입니다.', '분자를 정리하면 10a + b = ' + (10 * a + b) + '이므로 a = ' + a + ', b = ' + b + '입니다.', '따라서 ' + (vt ? 'a − b = ' + (a - b) : 'a + b = ' + (a + b)) + '입니다.'],
+      steps: ['x = 0.' + pre + 'abab…, 10x = ' + preN + '.abab…, 1000x = ' + pre + a + b + '.abab…입니다.', '(1000 − 10)x = ' + (top + preN) + ' − ' + preN + ' = ' + top + '이므로 x = ' + frac(top, den) + ' = ' + frac(q.n, q.d) + '입니다.', '분자를 정리하면 10a + b = ' + (10 * a + b) + '이므로 a = ' + a + ', b = ' + b + '이고 ' + (vt ? 'a − b = ' + (a - b) : 'a + b = ' + (a + b)) + '입니다.'],
       verify: { k: 'expr', e: vt ? '(lambda t: int(t[0]) - int(t[1]))(str((lambda u: u - 99 * p)(int(F(m, n) * 990))).zfill(2))' : 'sum(int(c) for c in str((lambda u: u - 99 * p)(int(F(m, n) * 990))).zfill(2))', v: { m: q.n, n: q.d, p: parseInt(pre, 10) } }
     };
   });
