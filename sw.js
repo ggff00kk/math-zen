@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'f3ae32680830';
+const VERSION = 'e29c20c35237';
 const CACHE = 'math-zen-' + VERSION;
 const SHELL = [
   './',
@@ -88,6 +88,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  // 동기화(GitHub Gist) 요청은 건드리지 않는다 — 캐시에 남기면 다음 pull이
+  // 옛 기록을 돌려주고, 가로채면 토큰이 붙은 요청이 꼬인다.
   if (url.origin !== self.location.origin) return;
 
   const isShell =
