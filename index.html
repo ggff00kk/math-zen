@@ -12171,7 +12171,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
 
   /* ---------------- 설정 ---------------- */
   var cfg = {
-    token: '', gistId: '', lastSyncAt: 0, lastError: '', resetAt: 0,
+    token: '', gistId: '', lastSyncAt: 0, lastError: '', resetAt: 0, baseGist: '',
     base: null,            // 마지막으로 맞춘 학습 상태
     getState: null,        // () => 앱 상태 S
     applyState: null,      // (merged) => 앱에 병합 결과 반영
@@ -12185,6 +12185,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     cfg.lastSyncAt = num(o.lastSyncAt);
     cfg.lastError = typeof o.lastError === 'string' ? o.lastError : '';
     cfg.resetAt = num(o.resetAt);
+    cfg.baseGist = typeof o.baseGist === 'string' ? o.baseGist : '';
     cfg.base = readJson(BASE_KEY, null);
     var st = typeof o.status === 'string' ? o.status : '';
     status = !cfg.token ? 'unset' : (st === 'offline' || st === 'auth' || st === 'error') ? st : 'idle';
@@ -12193,7 +12194,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     writeJson(SET_KEY, {
       token: cfg.token, gistId: cfg.gistId,
       lastSyncAt: cfg.lastSyncAt, lastError: cfg.lastError,
-      resetAt: cfg.resetAt, status: status
+      resetAt: cfg.resetAt, baseGist: cfg.baseGist, status: status
     });
   }
 
@@ -12453,8 +12454,9 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   /* ---------------- 동기화 한 번 ---------------- */
   var running = null, queued = false, pushTimer = null, started = false;
 
-  function finish(merged, pushed) {
+  function finish(merged, pushed, gistId) {
     cfg.base = clone(merged);
+    cfg.baseGist = gistId || cfg.gistId;
     writeJson(BASE_KEY, cfg.base);
     cfg.lastSyncAt = Date.now();
     setStatus('idle', '');
@@ -12472,10 +12474,14 @@ if (typeof window !== 'undefined') window.MZ = MZ;
         return createGist(local).then(function (made) {
           if (!made || !made.id) throw new Error('gist was not created');
           cfg.gistId = made.id; saveCfg();
-          return finish(local, true);
+          return finish(local, true, made.id);
         });
       }
       cfg.gistId = gist.id; saveCfg();
+      // 다른 Gist로 옮겨 왔으면 예전 병합 기준(base)은 의미가 없다
+      if (cfg.base && cfg.baseGist !== gist.id) {
+        cfg.base = null; cfg.baseGist = ''; removeKey(BASE_KEY);
+      }
       return loadDoc(gist).then(function (doc) {
         var remote = doc && isObj(doc.state) ? doc.state : null;
         var remoteReset = num(doc && doc.resetAt);
@@ -12495,8 +12501,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
           merged = mergeLearning(remote, now, cfg.base || {});
           push = !sameLearning(merged, remote);
         }
-        if (!push) return finish(merged, false);
-        return pushDoc(gist.id, merged).then(function () { return finish(merged, true); });
+        if (!push) return finish(merged, false, gist.id);
+        return pushDoc(gist.id, merged).then(function () { return finish(merged, true, gist.id); });
       });
     });
   }
@@ -12520,7 +12526,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       return Promise.resolve({ ok: false, error: 'offline' });
     }
     setStatus('syncing', '');
-    var p = doSync(opts).then(function (res) {
+    var p = Promise.resolve().then(function () { return doSync(opts); }).then(function (res) {
       running = null;
       if (queued) { queued = false; return syncNow(); }
       return res;
@@ -12544,17 +12550,15 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   function connect(token) {
     token = String(token || '').trim();
     if (!token) return Promise.resolve({ ok: false, error: 'empty' });
+    var sameToken = cfg.token === token;
     cfg.token = token;
-    cfg.gistId = '';
-    cfg.base = null;
-    removeKey(BASE_KEY);
+    if (!sameToken) { cfg.gistId = ''; }   // 다른 토큰이면 Gist부터 다시 찾는다
     cfg.lastError = '';
     setStatus('syncing', '');
     return syncNow({ force: true });
   }
   function disconnect() {
-    cfg.token = ''; cfg.gistId = ''; cfg.base = null; cfg.lastError = '';
-    removeKey(BASE_KEY);
+    cfg.token = ''; cfg.gistId = ''; cfg.lastError = '';
     setStatus('unset', '');
     return true;
   }
@@ -12563,6 +12567,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   /* '데이터 초기화': 이 기기 기록을 비우고, 동기화 중이면 Gist도 같은 상태로 맞춘다 */
   function afterReset() {
     cfg.base = null;
+    cfg.baseGist = '';
     removeKey(BASE_KEY);
     cfg.resetAt = Date.now();     // 다른 기기가 이 시점 이전 기록을 되살리지 않게
     if (!cfg.token) { setStatus('unset'); return Promise.resolve({ ok: true }); }
