@@ -14603,15 +14603,17 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   bindEvents();
   applyLayout();
   bindSplitter();
-  renderHome();
-  bindScratch();
-  renderSettings();
   if (SY) {
     SY.init({
       getState: function () { return S; },
       applyState: applySyncedState,
       onChange: renderSyncUi
     });
+  }
+  renderHome();
+  bindScratch();
+  renderSettings();
+  if (SY) {
     renderSyncUi();
     SY.boot();   // 토큰이 있으면 앱을 열 때 자동으로 pull → merge → push
   }
