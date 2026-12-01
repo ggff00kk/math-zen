@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const VERSION = 'a56a3655eb27';
+const VERSION = 'e7afd0d9710f';
 const CACHE = 'math-zen-' + VERSION;
 const SHELL = [
   './',

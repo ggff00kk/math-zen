@@ -1292,6 +1292,60 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
 .grade-block.hide { display: none; }
 .topic-grid .topic-card .tc-tag { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; flex: 0 0 auto; }
 
+/* ---------- v1.7: 전체화면 · 펜 전용 · 획 지우개 · 펜 굵기 ---------- */
+.iconbtn.on, .iconbtn[aria-pressed="true"] {
+  border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft);
+}
+.p-head .pfull { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; }
+.p-head .pfull svg { width: 16px; height: 16px; }
+@media (orientation: landscape) and (min-width: 640px), (orientation: landscape) and (max-height: 520px) {
+  #practice .p-head .iconbtn.pfull { width: 30px; height: 30px; border-radius: 10px; }
+  #practice .p-head .iconbtn.pfull svg { width: 15px; height: 15px; }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  #practice .p-head .iconbtn.pfull { display: none; }
+}
+
+/* 연습장 도구 — 펜 전용 토글과 굵기 프리셋 */
+.scratch-tools { flex-wrap: wrap; }
+.toolbtn.txt {
+  width: auto; min-width: 48px; padding: 0 9px; white-space: nowrap;
+  font-size: 11px; font-weight: 700; letter-spacing: -.01em;
+}
+.st-gap { flex: 1 1 0; min-width: 0; }
+.wseg {
+  display: flex; align-items: center; gap: 1px; padding: 2px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+}
+.wbtn {
+  width: 22px; height: 30px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--ink-2);
+}
+.wbtn i { display: block; border-radius: 50%; background: currentColor; }
+.wbtn.on { background: var(--surface); box-shadow: 0 0 0 2px var(--accent-soft); }
+.wbtn.on i { background: var(--accent-ink); }
+.wbtn:active { transform: scale(.94); }
+
+/* 2분할 패널 안에서는 도구 버튼이 고정 폭이므로 글자 버튼만 폭을 풀어 준다 */
+.side-pane .scratch-tools { flex-wrap: wrap; }
+.side-pane .scratch-tools .toolbtn.txt { width: auto; min-width: 42px; padding: 0 7px; font-size: 10.5px; }
+#practice.side-open .side-pane .scratch-tools { flex-wrap: wrap; }
+#practice.side-open .side-pane .scratch-tools .toolbtn.txt { width: auto; min-width: 42px; padding: 0 7px; font-size: 10.5px; }
+.side-pane .scratch-tools .wbtn { width: 20px; height: 26px; }
+#practice.side-open .side-pane .scratch-tools .wbtn { width: 20px; height: 26px; }
+.side-pane .scratch-tools .wseg { border-radius: 10px; }
+
+/* 폰 폭의 2분할 패널 — 도구 줄이 두 줄로 늘어나 연습장을 먹지 않게 압축한다 */
+@media (max-width: 430px) {
+  #practice.side-open .side-pane .scratch-tools { gap: 5px; padding: 7px 9px 6px; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn { width: 29px; height: 29px; border-radius: 9px; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn svg { width: 14px; height: 14px; }
+  #practice.side-open .side-pane .scratch-tools .swatch { width: 14px; height: 14px; }
+  #practice.side-open .side-pane .scratch-tools .toolbtn.txt { width: auto; min-width: 41px; padding: 0 6px; font-size: 10px; }
+  #practice.side-open .side-pane .scratch-tools .wseg { border-radius: 9px; }
+  #practice.side-open .side-pane .scratch-tools .wbtn { width: 18px; height: 24px; }
+}
+
 </style>
 </head>
 <body>
@@ -1305,6 +1359,9 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
       <button class="iconbtn syncbtn" id="syncBtn" aria-label="기기 동기화" title="기기 동기화">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 18.4h8.9a3.7 3.7 0 0 0 .5-7.37 5.2 5.2 0 0 0-10.06-1.2A3.85 3.85 0 0 0 7.6 18.4z"/></svg>
         <i class="syncdot" id="syncDot"></i>
+      </button>
+      <button class="iconbtn fullbtn" id="fullBtn" aria-label="전체화면" title="전체화면 (내비게이션 바 숨김)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5M4 15v5h5M20 9V4h-5"/></svg>
       </button>
       <button class="iconbtn" id="calcTop" aria-label="계산기 열기" title="계산기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/></svg>
@@ -1459,7 +1516,7 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
       </div>
       <div class="rowcard" style="text-align:center">
         <div style="font-family:var(--serif);font-size:19px;margin-bottom:4px">∑ Math Zen</div>
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.7" id="aboutTopics">중2 · 중3 · 고1 · 고2 · 고3 단원<br>완전 오프라인 · 외부 라이브러리 없음 · v1.5<br>세부 유형별 적응형 출제 · 오답 재도전 · 별표 카운트<br>세로 화면 위·아래 2분할 연습장·계산기</div>
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.7" id="aboutTopics">중2 · 중3 · 고1 · 고2 · 고3 단원<br>완전 오프라인 · 외부 라이브러리 없음 · v1.7<br>세부 유형별 적응형 출제 · 오답 재도전 · 별표 카운트<br>세로 화면 위·아래 2분할 연습장·계산기<br>전체화면 · 펜 전용(손 터치 차단) · 획 지우개 · 펜 굵기</div>
       </div>
     </div>
     </div>
@@ -1494,6 +1551,9 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
     <div class="p-title"><div class="t1" id="pTopic">—</div><div class="t2" id="pVariant">—</div></div>
     <button class="lvchip" id="pLevel">Lv.1</button>
     <div class="timerchip hidden" id="pTimer">2:00</div>
+    <button class="iconbtn pfull" id="pFull" aria-label="전체화면" title="전체화면 (내비게이션 바 숨김)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5M4 15v5h5M20 9V4h-5"/></svg>
+    </button>
   </div>
   <div class="p-progress"><i id="pProgress"></i></div>
   <div class="p-main">
@@ -1560,10 +1620,17 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
         <button class="toolbtn on" data-tool="pen" data-color="#18181b" aria-label="기본 펜"><span class="swatch" style="background:#18181b"></span></button>
         <button class="toolbtn" data-tool="pen" data-color="#2f5f8a" aria-label="파랑 펜"><span class="swatch" style="background:#2f5f8a"></span></button>
         <button class="toolbtn" data-tool="pen" data-color="#b0462f" aria-label="빨강 펜"><span class="swatch" style="background:#b0462f"></span></button>
-        <button class="toolbtn" data-tool="eraser" aria-label="지우개">
+        <button class="toolbtn" data-tool="eraser" aria-label="지우개 · 닿은 획 전체 지우기" title="지우개 · 닿은 획을 통째로 지웁니다">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5 12.5 8a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3L14 20H8z"/><path d="M8 20l8-8"/></svg>
         </button>
-        <div style="flex:1"></div>
+        <button class="toolbtn txt" id="scratchPenOnly" aria-pressed="true" aria-label="펜 전용" title="펜 전용 · 손가락 터치를 필기로 보지 않습니다">펜 전용</button>
+        <div class="wseg" id="scratchWidths" role="group" aria-label="펜 굵기">
+          <button class="wbtn" data-w="1.6" aria-label="가는 펜" title="가는 펜"><i style="width:3px;height:3px"></i></button>
+          <button class="wbtn on" data-w="3.2" aria-label="보통 펜" title="보통 펜"><i style="width:6px;height:6px"></i></button>
+          <button class="wbtn" data-w="5" aria-label="굵은 펜" title="굵은 펜"><i style="width:9px;height:9px"></i></button>
+          <button class="wbtn" data-w="7.5" aria-label="아주 굵은 펜" title="아주 굵은 펜"><i style="width:12px;height:12px"></i></button>
+        </div>
+        <div class="st-gap"></div>
         <button class="toolbtn" id="scratchUndo" aria-label="실행 취소">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 0 12h-1"/></svg>
         </button>
@@ -1572,7 +1639,7 @@ html[data-theme="dark"] .calc-key.eq { color: #0e1a15; }
         </button>
       </div>
       <div class="scratch-canvas-wrap">
-        <div class="scratch-hint" id="scratchHint">손가락이나 마우스로 자유롭게 계산하세요</div>
+        <div class="scratch-hint" id="scratchHint">자유롭게 계산하세요</div>
         <canvas id="scratchCanvas"></canvas>
       </div>
     </div>
@@ -2664,7 +2731,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       if (!M.Rint(a) || a.n <= 0) return l3b(rng, vt);
       return {
         variant: '전개식의 계수 비교', vtag: '복합 조건',
-        prompt: M.Q('(' + mono(a.n, 'x') + ' + ' + b + ')(x + ' + c + ')의 전개식에서 <b>상수항이 x의 계수보다 ' + k0 + '만큼 큽니다.</b> 자연수 a의 값을 구하세요.', '', 'a의 값을 입력하세요.'),
+        prompt: M.Q('(a' + 'x ' + sgn(b) + ' ' + b + ')(x + ' + c + ')의 전개식에서 <b>상수항이 x의 계수보다 ' + k0 + '만큼 큽니다.</b> 자연수 a의 값을 구하세요.', '', 'a의 값을 입력하세요.'),
         answer: M.ansNum(a),
         steps: [
           '전개하면 ' + M.polyHtml([R(b * c), R(a.n * c + b), R(a.n)]) + '입니다.',
@@ -2675,7 +2742,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       };
     }
     var b = rng.int(2, 6), c = rng.int(1, 3), a = b * c;
-    var eq = '(' + mono(a, 'x') + ' ' + sgn(b) + ' ' + b + ')(x ' + sgn(c) + ' ' + abs(c) + ')';
+    /* 구하는 미지수 a가 식 안에 그대로 보여야 한다 — (ax + b)(x + c) */
+    var eq = '(a' + 'x ' + sgn(b) + ' ' + b + ')(x ' + sgn(c) + ' ' + abs(c) + ')';
     return {
       variant: '전개식의 계수 비교', prompt: M.Q('다음 전개식에서 <b>x<sup>2</sup>의 계수와 상수항이 같습니다.</b> 자연수 a의 값을 구하세요.', eq, 'a의 값을 입력하세요.'),
       answer: M.ansNum(R(a, 1)),
@@ -4408,6 +4476,28 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   function frac(n, d) { return M.fracHtml(n, d); }
   function rep(pre, r) { return '0.' + (pre || '') + '<span class="rep">' + r + '</span>'; }
   function divs(a, b) { return b % a === 0; }
+  /* 순환마디 표기는 가장 짧은 되풀이 블록으로 쓴다 — 0.090909…는 0.09, 0.333…은 0.3 */
+  function canon(r) {
+    for (var p = 1; p < r.length; p++) {
+      if (r.length % p) continue;
+      var ok = true;
+      for (var i = p; i < r.length; i++) if (r.charAt(i) !== r.charAt(i % p)) { ok = false; break; }
+      if (ok) return r.slice(0, p);
+    }
+    return r;
+  }
+  /* 0.999…(=1), 0.000…(=0)처럼 순환소수로 보기 어려운 마디는 피한다 */
+  function randRep(rng, len) {
+    for (var t = 0; t < 40; t++) {
+      var s = '';
+      for (var i = 0; i < len; i++) s += String(rng.int(0, 9));
+      s = canon(s);
+      if (!/^0+$/.test(s) && !/^9+$/.test(s)) return s;
+    }
+    return '142857'.slice(0, len);
+  }
+  /* 2, 5 이외의 소인수 표기 — 21은 3 × 7로 보여 준다 */
+  function oddFactor(r) { return r === 21 ? '21(= 3 × 7)' : String(r); }
 
   /* ---------- Lv.1 ---------- */
   var l1a = V('유한소수와 순환소수', function (rng, vt) {
@@ -4474,7 +4564,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     };
   });
   var l1c = V('순환소수를 분수로', function (rng, vt) {
-    var r = String(rng.int(1, 9));
+    var r = String(rng.int(1, 8));   // 0.999… = 1 이 되는 '9'는 피한다
     if (vt || rng.bool(0.5)) {
       var a1 = rng.int(1, 9), b1 = rng.int(0, 9);
       while (b1 === a1) b1 = rng.int(0, 9);
@@ -4537,47 +4627,49 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     var d = Math.pow(2, p) * Math.pow(5, q) * r;
     var N = rng.pick([50, 100, 120, 200, 300]);
     var cnt = Math.floor(N / r);
+    var pf = (p ? '2<sup>' + p + '</sup>' : '') + (q ? (p ? ' × ' : '') + '5<sup>' + q + '</sup>' : '') + ' × ' + r;
     if (vt) {
       return {
         variant: '유한소수가 되게 하는 자연수', vtag: '부등호 전환',
-        prompt: M.Q('분수 ' + frac(rng.int(1, d), d) + '가 <b>순환소수</b>로 나타내어지도록 하는 자연수 a (1 ≤ a ≤ ' + N + ')의 개수를 구하세요.', '', '개수를 입력하세요.'),
+        prompt: M.Q('분수 ' + frac('a', d) + '가 <b>순환소수</b>로 나타내어지도록 하는 자연수 a (1 ≤ a ≤ ' + N + ')의 개수를 구하세요.', '', '개수를 입력하세요.'),
         answer: num(N - cnt),
-        steps: ['분모 ' + d + ' = ' + (p ? '2<sup>' + p + '</sup>' : '') + (q ? ' × 5<sup>' + q + '</sup>' : '') + ' × ' + r + '입니다.', 'a가 ' + r + '의 배수이면 유한소수, 아니면 순환소수가 됩니다. 따라서 ' + N + ' − ' + cnt + ' = ' + (N - cnt) + '개입니다.'],
+        steps: ['분모 ' + d + ' = ' + pf + '입니다.', '분모의 2, 5 이외의 수 ' + oddFactor(r) + '이 약분되지 않아야 하므로 a가 ' + r + '의 배수가 아닌 경우를 셉니다.', '1부터 ' + N + '까지 ' + r + '의 배수가 ' + cnt + '개이므로 ' + N + ' − ' + cnt + ' = ' + (N - cnt) + '개입니다.'],
         verify: { k: 'expr', e: 'N - N//r', v: { N: N, r: r } }
       };
     }
     return {
       variant: '유한소수가 되게 하는 자연수',
-      prompt: M.Q('분수 ' + frac(rng.int(1, d), d) + '가 유한소수로 나타내어지도록 하는 자연수 a (1 ≤ a ≤ ' + N + ')의 개수를 구하세요.', '', '개수를 입력하세요.'),
+      prompt: M.Q('분수 ' + frac('a', d) + '가 유한소수로 나타내어지도록 하는 자연수 a (1 ≤ a ≤ ' + N + ')의 개수를 구하세요.', '', '개수를 입력하세요.'),
       answer: num(cnt),
-      steps: ['분모 ' + d + ' = ' + (p ? '2<sup>' + p + '</sup>' : '') + (q ? ' × 5<sup>' + q + '</sup>' : '') + ' × ' + r + '입니다.', '분모의 2, 5 이외의 소인수 ' + r + '이 약분되려면 a가 ' + r + '의 배수여야 합니다.', '1부터 ' + N + '까지 ' + r + '의 배수의 개수는 ' + cnt + '개입니다.'],
+      steps: ['분모 ' + d + ' = ' + pf + '입니다.', '분모의 2, 5 이외의 수 ' + oddFactor(r) + '이 약분되려면 a가 ' + r + '의 배수여야 합니다.', '1부터 ' + N + '까지 ' + r + '의 배수의 개수는 ' + cnt + '개입니다.'],
       verify: { k: 'expr', e: 'N//r', v: { N: N, r: r } }
     };
   });
   var l2c = V('약분 후 소수 자릿수', function (rng, vt) {
-    var d0 = rng.pick([12, 24, 36, 48, 56, 72, 80, 96]), k = rng.int(2, 9);
-    var d = d0, n = k * rng.pick([2, 3, 4, 5]);
-    while (M.gcd(n, d) > 1 && rng.bool(0.5)) { n = k * rng.int(2, 5); }
-    var q = R(n, d), x = q.n / q.d;
+    /* 기약분수로 고치면 2, 5만 남는 유리수를 만들고, 공약수 g를 곱해 '약분 전' 분수를 보여 준다.
+       n < d(진분수)이고 n/d가 정수가 되지 않도록 qd ≥ 2를 고른다. */
+    var qd = rng.pick([2, 4, 5, 8, 10, 16, 20, 25, 40, 50, 80, 125]);
+    var qn = rng.int(1, qd - 1);
+    while (M.gcd(qn, qd) !== 1) qn = rng.int(1, qd - 1);
+    var g = rng.pick([3, 4, 6, 7, 9, 12]);
+    var n = qn * g, d = qd * g;
+    var q = R(n, d);
     var a = 0, b = 0, t = q.d;
     while (t % 2 === 0) { t /= 2; a++; }
     while (t % 5 === 0) { t /= 5; b++; }
     var kk = Math.max(a, b);
-    if (t !== 1) return l2c(rng, vt);
     return {
       variant: '약분 후 소수 자릿수', vtag: vt ? '역추론' : '',
       prompt: M.Q('분수 ' + frac(n, d) + '를 기약분수로 고친 뒤 소수로 나타내면 유한소수가 됩니다. <b>소수점 아래 자릿수</b>를 구하세요.', '', '자릿수를 입력하세요.'),
       answer: num(kk),
-      steps: ['분자와 분모를 최대공약수 ' + M.gcd(n, d) + '로 약분하면 ' + frac(q.n, q.d) + '입니다.', '분모 ' + q.d + '의 소인수가 ' + (a ? '2<sup>' + a + '</sup>' : '') + (b ? (a ? ' × ' : '') + '5<sup>' + b + '</sup>' : '') + '이므로 소수점 아래 ' + kk + '자리에서 끝납니다.'],
+      steps: ['분자와 분모의 최대공약수는 ' + g + '이므로 약분하면 ' + frac(q.n, q.d) + '입니다.', '분모 ' + q.d + '의 소인수가 ' + (a ? '2<sup>' + a + '</sup>' : '') + (b ? (a ? ' × ' : '') + '5<sup>' + b + '</sup>' : '') + '이므로 소수점 아래 ' + kk + '자리에서 끝납니다.'],
       verify: { k: 'expr', e: 'dec_digits(n, d)', v: { n: n, d: d } }
     };
   });
 
   /* ---------- Lv.3 ---------- */
   var l3a = V('순환소수의 n번째 자리', function (rng, vt) {
-    var len = rng.int(2, 6), r = '', i;
-    for (i = 0; i < len; i++) r += String(rng.int(0, 9));
-    if (/^0+$/.test(r)) r = '142857'.slice(0, len);
+    var len = rng.int(2, 6), r = randRep(rng, len), i;
     if (vt) r = '142857';
     var pos = rng.pick([10, 15, 20, 25, 30, 40, 50, 100]);
     var idx = (pos - 1) % r.length;
@@ -4617,22 +4709,39 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   });
   var l3c = V('순환소수 역추론', function (rng, vt) {
     var a = rng.int(1, 9), b = rng.int(0, 9);
+    while (b === a) b = rng.int(0, 9);          // 순환마디는 가장 짧게 — aa는 a와 같은 수
     var r = String(a) + String(b), v = a * 10 + b, den = 99;
     var q = R(v, den);
+    if (vt) {
+      return {
+        variant: '순환소수 역추론', vtag: '복합 조건',
+        prompt: M.Q('0.<span class="rep">ab</span> = ' + frac(q.n, q.d) + '이고 b = ' + b + '일 때 <b>a</b>의 값을 구하세요. (a는 1부터 9까지의 정수)', '', 'a를 입력하세요.'),
+        answer: num(a),
+        steps: ['0.<span class="rep">ab</span> = (10a + b)/99 = ' + frac(q.n, q.d) + '입니다.', '양변에 99를 곱하면 10a + b = ' + v + '이고 b = ' + b + '이므로 a = ' + a + '입니다.'],
+        verify: { k: 'expr', e: 'int(F(m, n) * 99) // 10', v: { m: q.n, n: q.d } }
+      };
+    }
     return {
-      variant: '순환소수 역추론', vtag: vt ? '복합 조건' : '',
-      prompt: vt
-        ? M.Q('0.<span class="rep">a' + b + '</span> = ' + frac(q.n, q.d) + '일 때 <b>a + b</b>의 값을 구하세요. (a는 1부터 9까지, b는 0부터 9까지의 정수)', '', 'a + b를 입력하세요.')
-        : M.Q('0.<span class="rep">ab</span> = ' + frac(q.n, q.d) + '일 때 <b>a + b</b>의 값을 구하세요. (a는 1부터 9까지, b는 0부터 9까지의 정수)', '', 'a + b를 입력하세요.'),
+      variant: '순환소수 역추론',
+      prompt: M.Q('0.<span class="rep">ab</span> = ' + frac(q.n, q.d) + '일 때 <b>a + b</b>의 값을 구하세요. (a는 1부터 9까지, b는 0부터 9까지의 정수)', '', 'a + b를 입력하세요.'),
       answer: num(a + b),
-      steps: ['0.<span class="rep">ab</span> = (10a + b)/99 = ' + frac(q.n, q.d) + '입니다.', '양변을 비교하면 10a + b = ' + v + '이므로 a = ' + a + ', b = ' + b + '입니다.', '따라서 a + b = ' + (a + b) + '입니다.'],
+      steps: ['0.<span class="rep">ab</span> = (10a + b)/99 = ' + frac(q.n, q.d) + '입니다.', '양변에 99를 곱하면 10a + b = ' + v + '이므로 a = ' + a + ', b = ' + b + '입니다.', '따라서 a + b = ' + (a + b) + '입니다.'],
       verify: { k: 'expr', e: 'sum(int(c) for c in str(int(F(m, n) * 99)).zfill(2))', v: { m: q.n, n: q.d } }
     };
   });
 
   /* ---------- Lv.4 ---------- */
   var l4a = V('순환소수의 합과 차', function (rng, vt) {
-    var r1 = String(rng.int(11, 99)), r2 = String(rng.int(11, 99));
+    /* 두 자리 순환마디 — 같은 숫자가 겹치면(11, 99 …) 짧은 마디로 줄어들므로 피한다 */
+    var r1 = '', r2 = '', tries;
+    for (tries = 0; tries < 60; tries++) {
+      r1 = String(rng.int(11, 99));
+      if (r1.charAt(0) !== r1.charAt(1)) break;
+    }
+    for (tries = 0; tries < 60; tries++) {
+      r2 = String(rng.int(11, 99));
+      if (r2.charAt(0) !== r2.charAt(1) && r2 !== r1) break;
+    }
     var v1 = R(parseInt(r1, 10), 99), v2 = R(parseInt(r2, 10), 99);
     var s = M.Radd(v1, v2), df = M.Rsub(v1, v2);
     if (vt) {
@@ -4654,6 +4763,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   });
   var l4b = V('혼합 순환소수 역추론', function (rng, vt) {
     var pre = String(rng.int(1, 9)), a = rng.int(1, 9), b = rng.int(0, 9);
+    while (b === a) b = rng.int(0, 9);          // 마디 ab가 짧아지지 않도록
     var top = parseInt(pre + a + b, 10) - parseInt(pre, 10), den = 990;
     var q = R(top, den);
     return {
@@ -4667,9 +4777,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     };
   });
   var l4c = V('순환소수의 자리 숫자 합', function (rng, vt) {
-    var len = rng.int(2, 6), r = '', i;
-    for (i = 0; i < len; i++) r += String(rng.int(0, 9));
-    if (/^0+$/.test(r)) r = '142857'.slice(0, len);
+    var len = rng.int(2, 6), r = randRep(rng, len), i;
     var k = rng.pick([10, 12, 15, 20, 30]);
     var s = 0;
     for (i = 0; i < k; i++) s += parseInt(r.charAt(i % r.length), 10);
@@ -4684,8 +4792,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
 
   /* ---------- Lv.5 ---------- */
   var l5a = V('순환마디와 자리수', function (rng, vt) {
-    var base = rng.pick(['142857', '076923', '0909', '1']);
-    if (vt) base = '027027';
+    var base = rng.pick(['142857', '076923', '09', '1']);
+    if (vt) base = '027';
     var pos = rng.pick([100, 120, 250, 300, 500]);
     var digit = parseInt(base.charAt((pos - 1) % base.length), 10);
     return {
@@ -4697,7 +4805,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     };
   });
   var l5b = V('긴 순환소수를 분수로', function (rng, vt) {
-    var r = rng.pick(['142857', '076923', '0909', '027027']);
+    var r = rng.pick(['142857', '076923', '09', '027']);
     var v = parseInt(r, 10), den = Math.pow(10, r.length) - 1, q = R(v, den);
     if (vt) {
       return {
@@ -4722,7 +4830,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     var cnt = Math.floor(N / r);
     return {
       variant: '유한소수 개수 세기', vtag: vt ? '부등호 전환' : '',
-      prompt: M.Q('1부터 ' + N + '까지의 자연수 n 중에서 분수 ' + frac(rng.int(1, d), d) + '가 ' + (vt ? '<b>순환소수</b>' : '<b>유한소수</b>') + '로 나타내어지게 하는 n의 개수를 구하세요.', '', '개수를 입력하세요.'),
+      prompt: M.Q('1부터 ' + N + '까지의 자연수 n 중에서 분수 ' + frac('n', d) + '가 ' + (vt ? '<b>순환소수</b>' : '<b>유한소수</b>') + '로 나타내어지는 n의 개수를 구하세요.', '', '개수를 입력하세요.'),
       answer: num(vt ? N - cnt : cnt),
       steps: ['분모 ' + d + ' = ' + (p ? '2<sup>' + p + '</sup>' : '') + (q ? ' × 5<sup>' + q + '</sup>' : '') + ' × ' + r + '입니다.', '분모의 2, 5 이외의 소인수 ' + r + '이 약분되어야 유한소수가 되므로 n은 ' + r + '의 배수여야 합니다.', r + '의 배수의 개수는 ' + cnt + '개이므로 ' + (vt ? '순환소수가 되는 n은 ' + (N - cnt) + '개입니다.' : '유한소수가 되는 n은 ' + cnt + '개입니다.')],
       verify: { k: 'expr', e: vt ? 'N - N//r' : 'N//r', v: { N: N, r: r } }
@@ -10987,7 +11095,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       var a = k * b;
       return {
         variant: '분모의 유리화', vtag: '역추론',
-        prompt: M.Q(M.fracHtml(a, '√' + b) + ' = ' + k + '√' + b + ' 일 때 자연수 <b>a</b>의 값을 구하세요.', '', 'a를 입력하세요.'),
+        prompt: M.Q(M.fracHtml('a', '√' + b) + ' = ' + k + '√' + b + ' 일 때 자연수 <b>a</b>의 값을 구하세요.', '', 'a를 입력하세요.'),
         answer: M.ansNum(R(a, 1)),
         steps: [
           '분모·분자에 √' + b + '를 곱하면 ' + M.fracHtml(a + '√' + b, b) + '입니다.',
@@ -12704,6 +12812,58 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   }
   function dueCount() { return M.dueList(S.reviews, Date.now()).length; }
 
+  /* ---------------- 전체화면 (시스템 내비게이션 바·상태바 숨김) ---------------- */
+  function fullEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fullSupported() {
+    var d = document.documentElement;
+    return !!(d && (d.requestFullscreen || d.webkitRequestFullscreen));
+  }
+  function syncFullBtn() {
+    var on = !!fullEl();
+    var ids = ['#fullBtn', '#pFull'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = $(ids[i]);
+      if (!b) continue;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? '전체화면 해제' : '전체화면');
+      b.title = on ? '전체화면 해제' : '전체화면 (내비게이션 바 숨김)';
+    }
+  }
+  function afterFullChange() {
+    syncFullBtn();
+    onViewportChange();
+    setTimeout(function () {
+      if (!$('#scratchOverlay').classList.contains('hidden')) resizeScratch();
+    }, 140);
+  }
+  function toggleFull() {
+    var d = document.documentElement;
+    try {
+      if (fullEl()) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (d.requestFullscreen) {
+        var pr = d.requestFullscreen({ navigationUI: 'hide' });
+        if (pr && pr.catch) pr.catch(function () {
+          /* navigationUI를 모르는 브라우저는 기본 요청으로 한 번 더 */
+          try {
+            var p2 = d.requestFullscreen();
+            if (p2 && p2.catch) p2.catch(function () {});
+          } catch (e2) { /* 전체화면을 막아 둔 환경 */ }
+        });
+      } else if (d.webkitRequestFullscreen) {
+        d.webkitRequestFullscreen();
+      } else {
+        toast('이 브라우저는 전체화면을 지원하지 않습니다');
+      }
+    } catch (e) {
+      toast('이 브라우저는 전체화면을 지원하지 않습니다');
+    }
+  }
+
   /* 문제 번호 복사 — 같은 번호로 그 문제를 그대로 재현할 수 있다 */
   function copyCode(code) {
     var done = function () { toast('문제 번호 복사 · ' + code); };
@@ -13651,7 +13811,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     if (P.advanceTimer) { clearTimeout(P.advanceTimer); P.advanceTimer = null; }
     if (P.session.queue && P.session.queue.length === 0) { endSession(false); return; }
     if (P.session.mode === 'timed' && P.session.endsAt <= Date.now()) { endSession(true); return; }
-    if (S.scratchClear) clearScratch();
+    if (S.scratchClear) clearScratch(true);
     loadNext();
     var body = $('.p-body');
     if (body) body.scrollTop = 0;
@@ -14100,9 +14260,33 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   var BLUE_LIGHT = '#2f5f8a', BLUE_DARK = '#8fc3ea';
   var RED_LIGHT = '#b0462f', RED_DARK = '#f0a58c';
   var SC = {
-    strokes: [], color: INK_LIGHT, width: 3.2, tool: 'pen', drawing: false, cur: null,
-    ctx: null, canvas: null, base: null, bctx: null, dpr: 1, liveBounds: null
+    strokes: [], color: INK_LIGHT, width: 3.2, tool: 'pen', drawing: false, cur: null, pid: null, curType: '',
+    erasing: null, ctx: null, canvas: null, base: null, bctx: null, dpr: 1, liveBounds: null
   };
+  /* 기기별 필기 설정 — 동기화 대상이 아니라 이 브라우저에만 남긴다 */
+  var PENONLY_KEY = 'mathzen.penonly.v1';
+  var PENW_KEY = 'mathzen.penwidth.v1';
+  var WIDTH_PRESETS = [1.6, 3.2, 5, 7.5];
+  /* 태블릿 크기(짧은 변 600px 이상)면 처음부터 펜 전용 — 손가락 터치를 필기로 보지 않는다 */
+  function tabletSized() { return Math.min(window.innerWidth || 0, window.innerHeight || 0) >= 600; }
+  function readPenOnly() {
+    try {
+      var v = localStorage.getItem(PENONLY_KEY);
+      if (v === '1') return true;
+      if (v === '0') return false;
+    } catch (e) { /* 저장소를 못 써도 화면 크기로 정한다 */ }
+    return tabletSized();
+  }
+  function readPenWidth() {
+    try {
+      var w = parseFloat(localStorage.getItem(PENW_KEY));
+      for (var i = 0; i < WIDTH_PRESETS.length; i++) if (WIDTH_PRESETS[i] === w) return w;
+    } catch (e) { /* 기본 굵기 */ }
+    return 3.2;
+  }
+  var PEN = { only: readPenOnly() };
+  SC.width = readPenWidth();
+  var UNDO = [];
   function isDark() { return resolvedTheme() === 'dark'; }
   function scratchColors() { return isDark() ? [INK_DARK, BLUE_DARK, RED_DARK] : [INK_LIGHT, BLUE_LIGHT, RED_LIGHT]; }
   function retint(c) {
@@ -14124,8 +14308,25 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       if (sw) sw.style.background = cols[i];
     }
   }
-  /* 테마가 바뀌면 기본 펜 색과 이미 그린 필기의 색을 새 테마 잉크로 바꾼다 */
-  function syncScratchTheme() {
+  /* 펜 전용 토글·굵기 버튼·빈 연습장 안내문을 현재 설정에 맞춘다 */
+  function syncPenUi() {
+    var po = $('#scratchPenOnly');
+    if (po) {
+      po.classList.toggle('on', PEN.only);
+      po.setAttribute('aria-pressed', PEN.only ? 'true' : 'false');
+      po.title = PEN.only ? '펜 전용 · 손가락 터치를 필기로 보지 않습니다' : '손가락 터치도 필기로 인식합니다';
+    }
+    var ws = document.querySelectorAll('#scratchWidths .wbtn');
+    for (var i = 0; i < ws.length; i++) {
+      var w = parseFloat(ws[i].getAttribute('data-w'));
+      var on = w === SC.width;
+      ws[i].classList.toggle('on', on);
+      ws[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var hint = $('#scratchHint');
+    if (hint) hint.textContent = PEN.only ? 'S펜으로 쓰세요 · 손가락 터치는 그려지지 않습니다' : '손가락이나 마우스로 자유롭게 계산하세요';
+  }
+  /* 테마가 바뀌면 기본 펜 색과 이미 그린 필기의 색을 새 테마 잉크로 바꾼다 */  function syncScratchTheme() {
     for (var i = 0; i < SC.strokes.length; i++) SC.strokes[i].color = retint(SC.strokes[i].color);
     SC.color = retint(SC.color);
     syncSwatches();
@@ -14137,6 +14338,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     placePanels();
     $('#scratchOverlay').classList.remove('hidden');
     syncSwatches();
+    syncPenUi();
     // 활성 색이 테마 팔레트에 없으면 기본 잉크로
     var cols = scratchColors();
     if (cols.indexOf(SC.color) < 0 && SC.tool === 'pen') SC.color = cols[0];
@@ -14208,12 +14410,12 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     ctx.save();
     ctx.scale(SC.dpr, SC.dpr);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = st.erase ? bgColor() : st.color;
-    ctx.lineWidth = st.erase ? st.width * 4 : st.width;
+    ctx.strokeStyle = st.color;
+    ctx.lineWidth = st.width;
     ctx.beginPath();
     if (pts.length === 1) {
       ctx.arc(X(pts[0]), Y(pts[0]), ctx.lineWidth / 2, 0, Math.PI * 2);
-      ctx.fillStyle = st.erase ? bgColor() : st.color;
+      ctx.fillStyle = st.color;
       ctx.fill();
     } else {
       ctx.moveTo(X(pts[0]), Y(pts[0]));
@@ -14233,7 +14435,7 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   function strokeBounds(st) {
     var c = SC.canvas; if (!c) return null;
     var cw = c.width, ch = c.height, cwd = cw / SC.dpr, chd = ch / SC.dpr;
-    var pad = ((st.erase ? st.width * 4 : st.width) / 2 + 2);
+    var pad = ((st.width || 2) / 2 + 2);
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, px, py;
     for (i = 0; i < st.points.length; i++) {
       px = st.points[i].x * cwd; py = st.points[i].y * chd;
@@ -14263,15 +14465,18 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     }
     drawStrokeOn(ctx, SC.canvas, SC.cur);
   }
-  function clearScratch() {
+  function clearScratch(hard) {
+    if (!hard && SC.strokes.length) pushUndo({ type: 'clear', strokes: SC.strokes.slice() });
+    if (hard) UNDO = [];
     SC.strokes = [];
+    SC.cur = null; SC.drawing = false; SC.erasing = null; SC.pid = null;
     paintScratch();
     var hint = $('#scratchHint'); if (hint) hint.style.display = 'grid';
   }
   function selectTool(tool, color) {
     SC.tool = tool;
     if (color) SC.color = color;
-    var btns = document.querySelectorAll('.scratch-tools .toolbtn');
+    var btns = document.querySelectorAll('.scratch-tools .toolbtn[data-tool]');
     for (var i = 0; i < btns.length; i++) {
       var t = btns[i].getAttribute('data-tool');
       var c = btns[i].getAttribute('data-color');
@@ -14285,42 +14490,175 @@ if (typeof window !== 'undefined') window.MZ = MZ;
       y: r.height ? (e.clientY - r.top) / r.height : 0
     };
   }
+
+  /* ---------------- 획 지우개 · 실행 취소 ----------------
+     지우개는 픽셀이 아니라 **닿은 획 전체**를 지운다.
+     한 번의 지우기 제스처로 여러 획을 지워도 되돌리기는 한 번에 된다. */
+  var ERASE_RADIUS = 11;                    // 지우개 반경(px) — 획 굵기의 절반은 따로 더한다
+
+  function pushUndo(op) {
+    UNDO.push(op);
+    if (UNDO.length > 160) UNDO.shift();
+  }
+  function undoScratch() {
+    var op = UNDO.pop(), i, hint;
+    if (!op) {                               // 기록이 없으면 마지막 획을 지운다(예전 동작)
+      if (!SC.strokes.length) return;
+      SC.strokes.pop();
+      paintScratch();
+      hint = $('#scratchHint'); if (hint) hint.style.display = SC.strokes.length ? 'none' : 'grid';
+      return;
+    }
+    if (op.type === 'add') {
+      i = SC.strokes.indexOf(op.stroke);
+      if (i >= 0) SC.strokes.splice(i, 1);
+    } else if (op.type === 'erase') {
+      /* 기록의 역순으로 되돌려야 각 항목의 index가 현재 배열과 맞는다 */
+      for (i = op.items.length - 1; i >= 0; i--) SC.strokes.splice(op.items[i].index, 0, op.items[i].stroke);
+    } else if (op.type === 'clear') {
+      SC.strokes = op.strokes.slice();
+    }
+    paintScratch();
+    hint = $('#scratchHint'); if (hint) hint.style.display = SC.strokes.length ? 'none' : 'grid';
+  }
+
+  /* 점 (px,py)에서 선분 AB까지의 거리 제곱 */
+  function segDist2(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    var qx = ax + t * dx, qy = ay + t * dy;
+    return (px - qx) * (px - qx) + (py - qy) * (py - qy);
+  }
+  /* 획의 어느 선분이든 지우개 원(반경 + 획 굵기/2)에 닿으면 true */
+  function strokeHit(st, x, y) {
+    var c = SC.canvas;
+    if (!c || !st || !st.points || !st.points.length) return false;
+    var r = c.getBoundingClientRect(), W = r.width, H = r.height;
+    if (!W || !H) return false;
+    var px = x * W, py = y * H;
+    var lim = ERASE_RADIUS + (st.width || 0) / 2, lim2 = lim * lim;
+    var pts = st.points, i, dx, dy;
+    if (pts.length === 1) {
+      dx = pts[0].x * W - px; dy = pts[0].y * H - py;
+      return dx * dx + dy * dy <= lim2;
+    }
+    for (i = 0; i < pts.length - 1; i++) {
+      if (segDist2(px, py, pts[i].x * W, pts[i].y * H, pts[i + 1].x * W, pts[i + 1].y * H) <= lim2) return true;
+    }
+    return false;
+  }
+  /* (x0,y0)→(x1,y1) 경로에서 닿은 획을 지우고, 지운 획을 bag에 담는다 */
+  function eraseAlong(x0, y0, x1, y1, bag) {
+    var c = SC.canvas;
+    if (!c) return 0;
+    var r = c.getBoundingClientRect(), W = r.width, H = r.height;
+    if (!W || !H) return 0;
+    /* 빠르게 지나가도 획을 건너뛰지 않도록 4px 간격으로 훑는다 */
+    var dist = Math.abs(x1 - x0) * W + Math.abs(y1 - y0) * H;
+    var steps = Math.max(1, Math.ceil(dist / 4));
+    var hits = [], i, s, t, x, y, st;
+    for (s = 0; s <= steps; s++) {
+      t = steps ? s / steps : 0;
+      x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t;
+      for (i = SC.strokes.length - 1; i >= 0; i--) {
+        st = SC.strokes[i];
+        if (st._hit) continue;
+        if (strokeHit(st, x, y)) { st._hit = 1; hits.push({ index: i, stroke: st }); }
+      }
+    }
+    if (!hits.length) return 0;
+    hits.sort(function (a, b) { return b.index - a.index; });
+    for (i = 0; i < hits.length; i++) {
+      SC.strokes.splice(hits[i].index, 1);
+      delete hits[i].stroke._hit;
+      if (bag) bag.push(hits[i]);
+    }
+    return hits.length;
+  }
+
   function bindScratch() {
     var c = $('#scratchCanvas');
+    if (!c) return;
+    function hideHint() { var h = $('#scratchHint'); if (h) h.style.display = 'none'; }
+    function startErase(e) {
+      var p = pointerPos(e);
+      SC.drawing = false; SC.cur = null; SC.liveBounds = null;
+      SC.erasing = { last: p, items: [] };
+      SC.pid = e.pointerId;
+      hideHint();
+      if (eraseAlong(p.x, p.y, p.x, p.y, SC.erasing.items)) paintScratch();
+      try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    function eraseMove(e) {
+      var p = pointerPos(e), last = SC.erasing.last;
+      var rr = c.getBoundingClientRect();
+      if (last && Math.abs(p.x - last.x) * rr.width + Math.abs(p.y - last.y) * rr.height < 0.8) return;
+      var x0 = last ? last.x : p.x, y0 = last ? last.y : p.y;
+      SC.erasing.last = p;
+      if (eraseAlong(x0, y0, p.x, p.y, SC.erasing.items)) paintScratch();
+    }
+    function endErase(e) {
+      var g = SC.erasing;
+      SC.erasing = null; SC.pid = null; SC.cur = null; SC.liveBounds = null;
+      if (g && g.items.length) pushUndo({ type: 'erase', items: g.items });
+      paintScratch();
+      try { c.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
     var down = function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      /* 펜 전용 — 손가락 터치는 필기로 보지 않는다 (S펜·마우스는 그대로 허용) */
+      if (e.pointerType === 'touch' && PEN.only) return;
       e.preventDefault();
-      // S펜 지우개 끝(버튼 5 / buttons 32)은 도구와 상관없이 지우개로
-      var penErase = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32) === 32);
-      SC.drawing = true;
+      /* 팜 리젝션 — 손바닥이 먼저 닿아 그리던 중이면 그 획을 버리고 펜 획으로 바꾼다 */
+      if (e.pointerType === 'pen' && SC.drawing && SC.curType === 'touch') {
+        var oldId = SC.pid, at = SC.strokes.indexOf(SC.cur);
+        if (at >= 0) SC.strokes.splice(at, 1);
+        SC.drawing = false; SC.cur = null; SC.pid = null; SC.liveBounds = null;
+        try { c.releasePointerCapture(oldId); } catch (err) {}
+        paintScratch();
+      }
+      if ((SC.drawing || SC.erasing) && SC.pid !== null && e.pointerId !== SC.pid) return;
+      if (SC.erasing) return;
+      /* S펜 버튼 지우개 — 지우개 끝(button 5 / buttons 32), 사이드 버튼(button 2 / buttons 2).
+         도구를 바꾸지 않으므로 버튼을 떼면 원래 펜(또는 지우개) 모드로 그대로 돌아온다. */
+      var penErase = e.pointerType === 'pen'
+        && (e.button === 5 || e.button === 2 || (e.buttons & 32) === 32 || (e.buttons & 2) === 2);
+      if (penErase || SC.tool === 'eraser') { startErase(e); return; }
+      SC.drawing = true; SC.pid = e.pointerId; SC.curType = e.pointerType || 'pen';
       if (SC.strokes.length >= 400) { SC.strokes.shift(); paintScratch(); }
       var p = pointerPos(e);
-      SC.cur = { color: SC.color, width: SC.width, erase: penErase || SC.tool === 'eraser', points: [p] };
+      SC.cur = { color: SC.color, width: SC.width, points: [p] };
       SC.strokes.push(SC.cur);
       SC.liveBounds = null;
       renderBase(); blitBase();           // 바탕 갱신 후
       drawLive();                        // 현재 획을 곡선 경로로 그린다
-      var hint = $('#scratchHint'); if (hint) hint.style.display = 'none';
+      hideHint();
       try { c.setPointerCapture(e.pointerId); } catch (err) {}
     };
     var move = function (e) {
+      if (SC.pid !== null && e.pointerId !== SC.pid) return;
+      if (SC.erasing) { e.preventDefault(); eraseMove(e); return; }
       if (!SC.drawing || !SC.cur) return;
       e.preventDefault();
       var p = pointerPos(e), last = SC.cur.points[SC.cur.points.length - 1];
-      var rr = SC.canvas.getBoundingClientRect();
+      var rr = c.getBoundingClientRect();
       if (Math.abs(p.x - last.x) * rr.width + Math.abs(p.y - last.y) * rr.height < 1.2) return;
       SC.cur.points.push(p);
       drawLive();
     };
     var up = function (e) {
+      if (SC.pid !== null && e.pointerId !== SC.pid) return;
+      if (SC.erasing) { endErase(e); return; }
       if (!SC.drawing) return;
       var st = SC.cur;
       if (st) {
         var p = pointerPos(e), last = st.points[st.points.length - 1];
-        var rr = SC.canvas.getBoundingClientRect();
+        var rr = c.getBoundingClientRect();
         if (Math.abs(p.x - last.x) * rr.width + Math.abs(p.y - last.y) * rr.height >= 0.4) st.points.push(p);
+        pushUndo({ type: 'add', stroke: st });
       }
-      SC.drawing = false; SC.cur = null; SC.liveBounds = null;
+      SC.drawing = false; SC.cur = null; SC.pid = null; SC.liveBounds = null;
       paintScratch();                    // 마무리도 redraw와 완전히 같은 결과
       try { c.releasePointerCapture(e.pointerId); } catch (err) {}
     };
@@ -14329,6 +14667,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
     c.addEventListener('pointerleave', up);
+    /* S펜 사이드 버튼은 브라우저에서 우클릭으로도 들어온다 — 메뉴가 뜨지 않게 막는다 */
+    c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     c.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
     c.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
   }
@@ -14430,6 +14770,15 @@ if (typeof window !== 'undefined') window.MZ = MZ;
 
     // practice header
     $('#pBack').onclick = closePractice;
+    $('#fullBtn').onclick = toggleFull;
+    $('#pFull').onclick = toggleFull;
+    document.addEventListener('fullscreenchange', afterFullChange);
+    document.addEventListener('webkitfullscreenchange', afterFullChange);
+    if (!fullSupported()) {
+      /* Fullscreen API가 없는 환경(iOS Safari 등)은 버튼을 조용히 숨긴다 */
+      var fb = ['#fullBtn', '#pFull'];
+      for (var fi = 0; fi < fb.length; fi++) { var fe = $(fb[fi]); if (fe) fe.style.display = 'none'; }
+    }
     $('#pLevel').onclick = openLevels;
     $('#btnRule').onclick = openRule;
     $('#btnScratch').onclick = openScratch;
@@ -14538,8 +14887,25 @@ if (typeof window !== 'undefined') window.MZ = MZ;
         else selectTool('pen', b.getAttribute('data-color'));
       };
     });
-    $('#scratchUndo').onclick = function () { SC.strokes.pop(); paintScratch(); };
-    $('#scratchClear').onclick = clearScratch;
+    $('#scratchUndo').onclick = undoScratch;
+    $('#scratchClear').onclick = function () { clearScratch(); };
+    var po = $('#scratchPenOnly');
+    if (po) po.onclick = function () {
+      PEN.only = !PEN.only;
+      try { localStorage.setItem(PENONLY_KEY, PEN.only ? '1' : '0'); } catch (err) {}
+      syncPenUi();
+      toast(PEN.only ? '펜 전용 · 손가락 터치는 그려지지 않습니다' : '손가락 터치도 그려집니다');
+    };
+    document.querySelectorAll('#scratchWidths .wbtn').forEach(function (b) {
+      b.onclick = function () {
+        var w = parseFloat(b.getAttribute('data-w'));
+        if (!w) return;
+        SC.width = w;
+        try { localStorage.setItem(PENW_KEY, String(w)); } catch (err) {}
+        if (SC.tool === 'eraser') selectTool('pen');   // 굵기를 고르면 펜으로 돌아온다
+        syncPenUi();
+      };
+    });
     // calc buttons
     $('#calcKeys').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-k]') : null;
@@ -14612,6 +14978,8 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   }
   renderHome();
   bindScratch();
+  syncPenUi();
+  syncFullBtn();
   renderSettings();
   if (SY) {
     renderSyncUi();
@@ -14624,7 +14992,16 @@ if (typeof window !== 'undefined') window.MZ = MZ;
   window.__MZ_APP__ = {
     S: S, P: P, startSession: startSession, check: function () { return M.TOPICS.length; },
     getState: function () { return S; },
-    sync: SY
+    sync: SY,
+    /* 연습장 상태 확인용(테스트·디버그) — 읽기만 한다 */
+    scratch: function () {
+      return {
+        strokes: SC.strokes.length,
+        widths: SC.strokes.map(function (s) { return s.width; }),
+        tool: SC.tool, width: SC.width, color: SC.color,
+        penOnly: PEN.only, undo: UNDO.length
+      };
+    }
   };
 })();
 
